@@ -38,8 +38,11 @@ export default function TerminalUI() {
   };
 
   useEffect(() => {
-    const el = document.getElementById("terminal-bottom");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    // Only scroll if the user has actually interacted with the terminal (history > 1)
+    if (history.length > 1) {
+      const el = document.getElementById("terminal-bottom");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   }, [history]);
 
   return (
@@ -98,7 +101,6 @@ export default function TerminalUI() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleCommand}
                 className="flex-1 bg-transparent border-none outline-none text-white/90 font-mono focus:ring-0 ml-1"
-                autoFocus
                 spellCheck="false"
                 autoComplete="off"
               />
