@@ -15,7 +15,7 @@ const commands = {
 
 export default function TerminalUI() {
   const [input, setInput] = useState('');
-  const [history, setHistory] = useState([{ cmd: 'whoami', output: 'MAANISHITA BISWAS — Backend Engineer & ML Explorer' }]);
+  const [history, setHistory] = useState([{ cmd: 'whoami', output: 'MAANISHITA BISWAS — Fullstack Engineer' }]);
   const [cmdHistory, setCmdHistory] = useState([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
   const inputRef = useRef(null);

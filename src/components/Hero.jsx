@@ -3,12 +3,7 @@ import { motion } from 'framer-motion';
 import MBLogo from './MBLogo';
 import MagneticButton from './MagneticButton';
 
-const ShaderGradientCanvas = lazy(() =>
-  import('@shadergradient/react').then((mod) => ({ default: mod.ShaderGradientCanvas }))
-);
-const ShaderGradient = lazy(() =>
-  import('@shadergradient/react').then((mod) => ({ default: mod.ShaderGradient }))
-);
+
 
 const techPills = ['Java', 'Spring Boot', 'React', 'PostgreSQL', 'Docker', 'AWS', 'ML'];
 
@@ -38,29 +33,7 @@ export default function Hero() {
 
   return (
     <section ref={sectionRef} id="hero" className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* ShaderGradient Background */}
-      <div className="absolute inset-0 z-0">
-        <Suspense fallback={<div className="absolute inset-0 bg-gradient-to-br from-deepSpace via-base to-amaranth/20" />}>
-          <ShaderGradientCanvas
-            style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
-            fov={45}
-          >
-            <ShaderGradient
-              control="props" type="waterPlane" animate="on"
-              uTime={0.4} uSpeed={0.3} uStrength={2.5} uDensity={1.5}
-              uFrequency={5.5} uAmplitude={4}
-              positionX={-0.5} positionY={0} positionZ={0}
-              rotationX={0} rotationY={10} rotationZ={50}
-              color1="#002642" color2="#840032" color3="#E59500"
-              reflection={0.1} wireframe={false} shader="defaults"
-              cAzimuthAngle={180} cPolarAngle={115} cDistance={3.6}
-              cameraZoom={1} lightType="3d" brightness={1.2}
-              envPreset="city" grain="off"
-            />
-          </ShaderGradientCanvas>
-        </Suspense>
-        <div className="absolute inset-0 bg-gradient-to-b from-base/40 via-transparent to-base z-[1]" />
-      </div>
+
 
       {/* Content with mouse parallax */}
       <motion.div

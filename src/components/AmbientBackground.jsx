@@ -1,4 +1,12 @@
+import { Suspense, lazy } from 'react';
 import { motion } from 'framer-motion';
+
+const ShaderGradientCanvas = lazy(() =>
+  import('@shadergradient/react').then((mod) => ({ default: mod.ShaderGradientCanvas }))
+);
+const ShaderGradient = lazy(() =>
+  import('@shadergradient/react').then((mod) => ({ default: mod.ShaderGradient }))
+);
 
 /**
  * Site-wide ambient motion layer.
@@ -8,6 +16,31 @@ import { motion } from 'framer-motion';
 export default function AmbientBackground() {
   return (
     <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
+      {/* ShaderGradient Background (Global) */}
+      <div className="absolute inset-0">
+        <Suspense fallback={<div className="absolute inset-0 bg-gradient-to-br from-deepSpace via-base to-amaranth/20" />}>
+          <ShaderGradientCanvas
+            style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+            fov={45}
+          >
+            <ShaderGradient
+              control="props" type="waterPlane" animate="on"
+              uTime={0.4} uSpeed={0.3} uStrength={2.5} uDensity={1.5}
+              uFrequency={5.5} uAmplitude={4}
+              positionX={-0.5} positionY={0} positionZ={0}
+              rotationX={0} rotationY={10} rotationZ={50}
+              color1="#002642" color2="#840032" color3="#E59500"
+              reflection={0.1} wireframe={false} shader="defaults"
+              cAzimuthAngle={180} cPolarAngle={115} cDistance={3.6}
+              cameraZoom={1} lightType="3d" brightness={1.2}
+              envPreset="city" grain="off"
+            />
+          </ShaderGradientCanvas>
+        </Suspense>
+        {/* Subtle dark gradient overlay to keep text readable globally */}
+        <div className="absolute inset-0 bg-gradient-to-b from-base/40 via-base/80 to-base/95 z-[1]" />
+      </div>
+
       {/* Primary drifting blob — golden */}
       <motion.div
         className="absolute w-[800px] h-[800px] rounded-full"
