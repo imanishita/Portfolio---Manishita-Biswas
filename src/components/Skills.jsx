@@ -1,85 +1,109 @@
-import { motion } from 'framer-motion';
 import { useState } from 'react';
+import { motion, useMotionTemplate, useMotionValue } from 'framer-motion';
+import { Code2, Layout, Server, Database, Rocket } from 'lucide-react';
+import SectionHeading from './SectionHeading';
 
-const skills = [
-  { name: 'Languages', angle: 0, radius: 150, info: 'Java, Python, JavaScript' },
-  { name: 'Backend', angle: 72, radius: 180, info: 'Spring Boot, REST APIs, Microservices' },
-  { name: 'Databases', angle: 144, radius: 160, info: 'MySQL, PostgreSQL, MongoDB' },
-  { name: 'Tools', angle: 216, radius: 200, info: 'Docker, AWS, Git, RabbitMQ, Eureka' },
-  { name: 'ML/Data', angle: 288, radius: 140, info: 'NumPy, Pandas, scikit-learn' },
+const categories = [
+  { name: 'Languages', icon: Code2, skills: ['Java', 'Python', 'JavaScript'] },
+  { name: 'Frontend', icon: Layout, skills: ['React', 'Tailwind CSS', 'Framer Motion', 'HTML5', 'CSS3'] },
+  { name: 'Backend', icon: Server, skills: ['Spring Boot', 'REST APIs', 'Microservices', 'Node.js', 'JPA/Hibernate'] },
+  { name: 'Databases', icon: Database, skills: ['PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'Hazelcast'] },
+  { name: 'Tools & DevOps', icon: Rocket, skills: ['Docker', 'AWS', 'Git', 'RabbitMQ', 'Eureka', 'Kafka', 'Linux'] },
 ];
 
-export default function Skills() {
-  const [hovered, setHovered] = useState(null);
+const containerV = { hidden: {}, visible: { transition: { staggerChildren: 0.1 } } };
+const cardV = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6 } } };
+
+function SkillCard({ cat }) {
+  const [focused, setFocused] = useState(false);
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  function handleMouseMove({ currentTarget, clientX, clientY }) {
+    const { left, top } = currentTarget.getBoundingClientRect();
+    mouseX.set(clientX - left);
+    mouseY.set(clientY - top);
+  }
+
+  const Icon = cat.icon;
 
   return (
-    <section className="py-32 relative overflow-hidden flex flex-col items-center min-h-[80vh] justify-center">
-      <h2 className="text-4xl md:text-6xl font-heading text-txtHead mb-24 z-10 text-center tracking-wide">
-        My Tech Orbit
-      </h2>
+    <motion.div
+      variants={cardV}
+      whileHover={{ y: -6, transition: { type: 'spring', stiffness: 300 } }}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setFocused(true)}
+      onMouseLeave={() => setFocused(false)}
+      className="group perspective-1000 relative"
+    >
+      <div className="glass-panel p-8 relative overflow-hidden transition-all duration-500 hover:border-golden/30 hover:shadow-[0_20px_50px_rgba(0,0,0,0.3),0_0_40px_rgba(229,149,0,0.06)] h-full"
+        style={{ transformStyle: 'preserve-3d' }}
+      >
+        {/* Cursor-following light effect */}
+        <motion.div
+          className="absolute -inset-px rounded-2xl opacity-0 transition-opacity duration-500 pointer-events-none z-0"
+          style={{
+            background: useMotionTemplate`radial-gradient(300px circle at ${mouseX}px ${mouseY}px, rgba(229,149,0,0.12), transparent 80%)`,
+            opacity: focused ? 1 : 0
+          }}
+        />
 
-      <div className="relative w-full max-w-2xl h-[400px] flex items-center justify-center">
-        {/* Center Node */}
-        <motion.div 
-          className="absolute z-20 w-32 h-32 rounded-full glass-panel flex items-center justify-center flex-col shadow-[0_0_30px_rgba(128,0,32,0.3)] bg-gradient-to-tr from-base to-sec"
-          whileHover={{ scale: 1.1, boxShadow: '0 0 50px rgba(176,58,72,0.6)' }}
-        >
-          <span className="text-txtHead font-heading text-2xl font-bold">YOU</span>
-          <span className="text-primary text-xs uppercase tracking-widest mt-1 text-center font-mono">My Code<br/>Core</span>
-        </motion.div>
+        {/* Hover gradient sweep */}
+        <div className="absolute inset-0 bg-gradient-to-br from-golden/5 via-transparent to-amaranth/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
 
-        {/* Orbit Path 1 */}
-        <div className="absolute w-[300px] h-[300px] border border-white/5 rounded-full z-0" />
-        {/* Orbit Path 2 */}
-        <div className="absolute w-[400px] h-[400px] border border-white/5 rounded-full z-0" />
+        {/* Animated border trace (shimmer) */}
+        <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+          <motion.div
+            className="absolute -inset-full"
+            style={{ background: 'conic-gradient(from 0deg, transparent 0%, rgba(229,149,0,0.2) 8%, transparent 16%)' }}
+            animate={{ rotate: 360 }}
+            transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
+          />
+        </div>
 
-        {/* Orbiting Elements */}
-        {skills.map((skill, i) => {
-          // Calculate positions purely for initial render, Framer motion handles floating
-          const rad = (skill.angle * Math.PI) / 180;
-          const x = skill.radius * Math.cos(rad);
-          const y = skill.radius * Math.sin(rad);
+        <div className="relative z-10">
+          <div className="flex items-center gap-4 mb-6">
+            <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center group-hover:border-golden/40 group-hover:shadow-[0_0_20px_rgba(229,149,0,0.15)] transition-all duration-400 bg-white/[0.02]">
+              <Icon size={20} strokeWidth={1.5} className="text-txtSub group-hover:text-golden transition-colors duration-300" />
+            </div>
+            <h3 className="text-lg font-heading font-semibold text-txtHead">{cat.name}</h3>
+          </div>
 
-          return (
-            <motion.div
-              key={skill.name}
-              className="absolute flex flex-col items-center justify-center"
-              initial={{ x: 0, y: 0, opacity: 0 }}
-              whileInView={{ x, y, opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1, type: "spring", stiffness: 50 }}
-              style={{ left: '50%', top: '50%', originX: 0, originY: 0, zIndex: hovered === i ? 50 : 10 }}
-            >
-              <motion.div 
-                className={`relative group cursor-pointer glass-panel px-6 py-3 rounded-full flex items-center justify-center bg-base/80 backdrop-blur-md transform -translate-x-1/2 -translate-y-1/2 ${hovered === i ? 'ring-2 ring-primary bg-sec' : 'ring-1 ring-white/10'}`}
-                onMouseEnter={() => setHovered(i)}
-                onMouseLeave={() => setHovered(null)}
-                animate={{
-                  y: [0, -10, 0],
-                  scale: hovered === i ? 1.1 : 1
+          <div className="flex flex-wrap gap-2">
+            {cat.skills.map((skill) => (
+              <motion.span
+                key={skill}
+                className="tech-pill text-[11px] relative overflow-hidden"
+                whileHover={{
+                  borderColor: 'rgba(229, 149, 0, 0.6)',
+                  color: '#E59500',
+                  boxShadow: '0 0 20px rgba(229, 149, 0, 0.15)',
+                  y: -3,
+                  scale: 1.05,
                 }}
-                transition={{
-                  y: { duration: 4 + (i % 3), repeat: Infinity, ease: "easeInOut" },
-                  scale: { duration: 0.2 }
-                }}
+                transition={{ type: 'spring', stiffness: 400, damping: 15 }}
               >
-                <span className={`text-sm font-mono tracking-wider transition-colors duration-300 ${hovered === i ? 'text-white' : 'text-txtSub'}`}>
-                  {skill.name}
-                </span>
+                {skill}
+              </motion.span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
 
-                {/* Info Tooltip */}
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.8, y: 10 }}
-                  animate={{ opacity: hovered === i ? 1 : 0, scale: hovered === i ? 1 : 0.8, y: hovered === i ? 20 : 10 }}
-                  className="absolute top-full text-center mt-2 w-48 p-3 glass-panel text-xs text-txtSub pointer-events-none z-50 shadow-[0_0_20px_rgba(128,0,32,0.2)] border-primary/20 bg-sec"
-                >
-                  <span className="block text-primary mb-1 font-semibold border-b border-white/10 pb-1">Context</span>
-                  {skill.info}
-                </motion.div>
-              </motion.div>
-            </motion.div>
-          );
-        })}
+export default function Skills() {
+  return (
+    <section id="skills" className="py-32 relative">
+      <div className="container mx-auto px-6 max-w-6xl">
+        <SectionHeading label="Arsenal" title="Skills &" highlight="Technologies" />
+
+        <motion.div variants={containerV} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-80px' }} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {categories.map((cat) => (
+            <SkillCard key={cat.name} cat={cat} />
+          ))}
+        </motion.div>
       </div>
     </section>
   );

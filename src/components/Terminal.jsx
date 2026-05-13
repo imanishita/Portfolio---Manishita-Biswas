@@ -1,137 +1,77 @@
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { motion } from 'framer-motion';
+
+const commands = {
+  help: `Available commands:\n  help, about, skills, projects, resume,\n  contact, github, linkedin, coffee, clear`,
+  about: `Hi! I'm Manishita Biswas 👋\nBackend Engineer & ML Explorer\nBuilding scalable systems and intelligent applications.`,
+  skills: `Languages: Java, Python, JavaScript, TypeScript\nBackend: Spring Boot, REST APIs, Microservices\nFrontend: React, Tailwind CSS, Framer Motion\nDatabases: PostgreSQL, MySQL, MongoDB, Redis\nDevOps: Docker, AWS, Git, RabbitMQ, Kafka`,
+  projects: `[01] FitNovaAI — AI Fitness Platform\n[02] Raindrop Analysis — Rainfall Microphysics\n[03] Zoorvyn — Financial Dashboard\n[04] Cancer Classifier — ML Classification\n[05] Banking System — Terminal Banking`,
+  resume: '📄 Resume: https://drive.google.com/file/d/1SCZgkKF43Kg4xbnwrFDwJxvjZj6uuviq/view?usp=drivesdk',
+  contact: `Email: imanishita17@gmail.com\nLinkedIn: linkedin.com/in/imanishita\nGitHub: github.com/imanishita\nLeetCode: leetcode.com/u/imanishita`,
+  github: '🔗 https://github.com/imanishita',
+  linkedin: '🔗 https://linkedin.com/in/imanishita',
+  coffee: '☕ Current fuel level: dangerously low. Send coffee immediately.',
+};
 
 export default function TerminalUI() {
-  const [input, setInput] = useState("");
-  const [history, setHistory] = useState([
-    { cmd: "whoami", output: "M@ANISHITA BISWAS - Full Stack Developer" }
-  ]);
-  const [currentDir, setCurrentDir] = useState("~/portfolio");
+  const [input, setInput] = useState('');
+  const [history, setHistory] = useState([{ cmd: 'whoami', output: 'MANISHITA BISWAS — Backend Engineer & ML Explorer' }]);
+  const [cmdHistory, setCmdHistory] = useState([]);
+  const [historyIdx, setHistoryIdx] = useState(-1);
+  const inputRef = useRef(null);
+  const bottomRef = useRef(null);
+  const dir = '~/portfolio';
 
-  const handleCommand = (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      const cmd = input.trim().toLowerCase();
-      let output = "";
+  const handleKey = useCallback((e) => {
+    if (e.key === 'ArrowUp') { e.preventDefault(); if (cmdHistory.length) { const ni = historyIdx < cmdHistory.length - 1 ? historyIdx + 1 : historyIdx; setHistoryIdx(ni); setInput(cmdHistory[cmdHistory.length - 1 - ni] || ''); } return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (historyIdx > 0) { const ni = historyIdx - 1; setHistoryIdx(ni); setInput(cmdHistory[cmdHistory.length - 1 - ni] || ''); } else { setHistoryIdx(-1); setInput(''); } return; }
+    if (e.key === 'Tab') { e.preventDefault(); const m = Object.keys(commands).find(c => c.startsWith(input.toLowerCase())); if (m) setInput(m); return; }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const cmd = input.trim().toLowerCase();
+    if (!cmd) return;
+    if (cmd === 'clear') { setHistory([]); setInput(''); setCmdHistory(p => [...p, cmd]); setHistoryIdx(-1); return; }
+    const output = commands[cmd] || `Command not found: '${cmd}'. Type 'help'.`;
+    setHistory(p => [...p, { cmd: input.trim(), output }]);
+    setCmdHistory(p => [...p, cmd]);
+    setHistoryIdx(-1);
+    setInput('');
+  }, [input, cmdHistory, historyIdx]);
 
-      if (cmd === "whoami") {
-        output = "M@ANISHITA BISWAS - Full Stack Developer. I build highly scalable distributed systems.";
-      } else if (cmd === "skills") {
-        output = "Java | Spring Boot | React | Python | PostgreSQL | MySQL | MongoDB | Docker";
-      } else if (cmd === "hire --status") {
-        output = "Available. Email me at imanishita17@gmail.com ";
-      } else if (cmd === "clear") {
-        setHistory([]);
-        setInput("");
-        return;
-      } else if (cmd === "help") {
-        output = "Available commands: whoami, skills, hire --status, clear, help";
-      } else if (cmd !== "") {
-        output = `Command not found: ${cmd}. Type 'help' for available commands.`;
-      }
-
-      if (cmd !== "") {
-        setHistory((prev) => [...prev, { cmd, output }]);
-      }
-      setInput("");
-    }
-  };
-
-  useEffect(() => {
-    // Only scroll if the user has actually interacted with the terminal (history > 1)
-    if (history.length > 1) {
-      const el = document.getElementById("terminal-bottom");
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-  }, [history]);
+  useEffect(() => { if (history.length > 1) bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [history]);
 
   return (
-    <section className="py-24 relative overflow-hidden flex flex-col items-center min-h-[60vh] justify-center bg-transparent">
-      <div className="container mx-auto px-6 max-w-4xl relative z-10 w-full flex justify-center">
-
-        <motion.div
-          className="w-full max-w-3xl glass-card border border-white/10 rounded-xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 1 }}
-        >
-          {/* Terminal Header */}
-          <div className="bg-sec border-b border-white/10 flex items-center px-4 py-3">
-            <div className="flex gap-2 mr-4">
-              <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
-              <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
-              <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
-            </div>
-            <div className="text-white/50 text-xs font-mono uppercase tracking-widest mx-auto flex-1 text-center -ml-8">
-              Interactive Terminal
-            </div>
+    <section id="terminal" className="py-32 relative">
+      <div className="container mx-auto px-6 max-w-4xl">
+        <motion.div className="rounded-2xl overflow-hidden border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.5)]" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-100px' }} transition={{ duration: 0.8 }}>
+          {/* Header */}
+          <div className="bg-[#0a1628] border-b border-white/10 flex items-center px-5 py-3.5">
+            <div className="flex gap-2 mr-4"><div className="w-3 h-3 rounded-full bg-red-500/80" /><div className="w-3 h-3 rounded-full bg-yellow-500/80" /><div className="w-3 h-3 rounded-full bg-emerald-500/80" /></div>
+            <div className="text-white/40 text-xs font-mono uppercase tracking-[0.2em] mx-auto text-center">manishita@portfolio — bash</div>
           </div>
-
-          {/* Terminal Body */}
-          <div className="bg-black/40 backdrop-blur-md p-6 h-[400px] overflow-y-auto font-mono text-sm shadow-inner" id="terminal-body">
-            <div className="mb-6 opacity-70">
-              <p className="text-primary mb-1">Welcome to ManishitaOS (v1.0.0)</p>
-              <p className="text-white/40">Type 'help' to see a list of available commands.</p>
-            </div>
-
-            {history.map((record, i) => (
+          {/* Body */}
+          <div className="bg-[#030712]/90 backdrop-blur-md p-6 h-[420px] overflow-y-auto font-mono text-sm custom-scrollbar" onClick={() => inputRef.current?.focus()}>
+            <div className="mb-6 opacity-60"><p className="text-emerald-400 mb-1">ManishitaOS v2.0.0</p><p className="text-white/30">Type 'help' to see available commands.</p></div>
+            {history.map((r, i) => (
               <div key={i} className="mb-4">
-                <div className="flex text-white font-medium mb-1">
-                  <span className="text-primary mr-2">➜</span>
-                  <span className="text-accent">{currentDir}</span>
-                  <span className="text-white/50 mx-2">$</span>
-                  <span className="text-white/90">{record.cmd}</span>
-                </div>
-                {record.output && (
-                  <div className="text-[#A1A1AA] mt-1 break-words">
-                    <TypewriterText text={record.output} delay={0} />
-                  </div>
-                )}
+                <div className="flex text-white mb-1"><span className="text-emerald-400 mr-2">➜</span><span className="text-golden/70">{dir}</span><span className="text-white/30 mx-2">$</span><span className="text-white/90">{r.cmd}</span></div>
+                {r.output && <div className="text-txtSub mt-1 whitespace-pre-wrap leading-relaxed pl-4 border-l border-white/5"><TypewriterText text={r.output} /></div>}
               </div>
             ))}
-
-            <div className="flex items-center text-white mt-4 relative">
-              <span className="text-primary mr-2">➜</span>
-              <span className="text-accent">{currentDir}</span>
-              <span className="text-white/50 mx-2">$</span>
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleCommand}
-                className="flex-1 bg-transparent border-none outline-none text-white/90 font-mono focus:ring-0 ml-1"
-                spellCheck="false"
-                autoComplete="off"
-              />
-              <span className="absolute left-[calc(10ch+28px+(12px*input.length))] w-2 h-4 bg-primary/60 animate-[pulse_1s_infinite]" style={{ left: `calc(${currentDir.length}ch + 36px + ${input.length}ch)` }}></span>
+            <div className="flex items-center text-white mt-4"><span className="text-emerald-400 mr-2">➜</span><span className="text-golden/70">{dir}</span><span className="text-white/30 mx-2">$</span>
+              <input ref={inputRef} type="text" value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKey} className="flex-1 bg-transparent border-none outline-none text-white/90 font-mono focus:ring-0 caret-emerald-400" spellCheck="false" autoComplete="off" aria-label="Terminal input" />
             </div>
-            <div id="terminal-bottom" className="h-4"></div>
+            <div ref={bottomRef} className="h-4" />
           </div>
         </motion.div>
+        <p className="text-center text-xs text-txtMuted font-mono mt-4 tracking-wider">Try: help, about, skills, projects, coffee</p>
       </div>
     </section>
   );
 }
 
-function TypewriterText({ text, delay }) {
-  const [displayedText, setDisplayedText] = useState("");
-
-  useEffect(() => {
-    let i = 0;
-    setDisplayedText("");
-
-    // Quick typing effect
-    const timer = setInterval(() => {
-      if (i < text.length) {
-        setDisplayedText((prev) => prev + text.charAt(i));
-        i++;
-      } else {
-        clearInterval(timer);
-      }
-    }, 15); // very fast typing
-    return () => clearInterval(timer);
-  }, [text]);
-
-  return <span>{displayedText}</span>;
+function TypewriterText({ text }) {
+  const [displayed, setDisplayed] = useState('');
+  useEffect(() => { let i = 0; setDisplayed(''); const t = setInterval(() => { if (i < text.length) { setDisplayed(p => p + text.charAt(i)); i++; } else clearInterval(t); }, 8); return () => clearInterval(t); }, [text]);
+  return <span>{displayed}</span>;
 }

@@ -1,56 +1,104 @@
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useInView } from 'framer-motion';
+import SectionHeading from './SectionHeading';
 
 const focuses = [
-  { name: 'Microservices Architecture', progress: 85 },
-  { name: 'Data Structures & Algorithms', progress: 70 },
-  { name: 'Machine Learning Basics', progress: 50 },
-  { name: 'Advanced React Patterns', progress: 85 },
+  { name: 'Microservices Architecture', progress: 85, color: 'from-golden to-amber-400' },
+  { name: 'Data Structures & Algorithms', progress: 70, color: 'from-amaranth to-pink-500' },
+  { name: 'Machine Learning Basics', progress: 50, color: 'from-deepSpace to-blue-400' },
+  { name: 'Advanced React Patterns', progress: 85, color: 'from-golden to-amber-400' },
 ];
 
-export default function Focus() {
-  return (
-    <section className="py-32 relative">
-      <div className="container mx-auto px-6 max-w-4xl">
-        <div className="flex flex-col items-center mb-16">
-          <motion.div
-            initial={{ scale: 0 }}
-            whileInView={{ scale: 1 }}
-            viewport={{ once: true }}
-            className="w-16 h-16 rounded-full glass-panel flex items-center justify-center mb-4 text-2xl shadow-[0_0_20px_rgba(128,0,32,0.4)]"
-          >
-            🚀
-          </motion.div>
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-3xl md:text-5xl font-heading text-txtHead tracking-wide text-center"
-          >
-            Currently Building
-          </motion.h2>
-        </div>
+function AnimatedCounter({ target, duration = 1.5, inView }) {
+  const [count, setCount] = useState(0);
+  const hasAnimated = useRef(false);
 
-        <div className="glass-panel p-8 md:p-12 space-y-10 border-t-2 border-t-primary/50 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 blur-[100px] pointer-events-none group-hover:bg-primary/10 transition-colors duration-700" />
+  useEffect(() => {
+    if (!inView || hasAnimated.current) return;
+    hasAnimated.current = true;
+
+    const steps = 60;
+    const increment = target / steps;
+    let current = 0;
+    const stepTime = (duration * 1000) / steps;
+
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= target) {
+        setCount(target);
+        clearInterval(timer);
+      } else {
+        setCount(Math.floor(current));
+      }
+    }, stepTime);
+
+    return () => clearInterval(timer);
+  }, [inView, target, duration]);
+
+  return <span>{count}%</span>;
+}
+
+export default function Focus() {
+  const containerRef = useRef(null);
+  const isInView = useInView(containerRef, { once: true, margin: '-100px' });
+
+  return (
+    <section id="focus" className="py-32 relative" ref={containerRef}>
+      <div className="container mx-auto px-6 max-w-4xl">
+        <SectionHeading label="In Progress" title="Currently" highlight="Building" />
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+          className="glass-panel-strong p-8 md:p-12 space-y-10 relative overflow-hidden"
+        >
+          {/* Background glow */}
+          <div className="absolute top-0 right-0 w-64 h-64 bg-golden/5 blur-[100px] pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-48 h-48 bg-amaranth/5 blur-[80px] pointer-events-none" />
 
           {focuses.map((focus, index) => (
-            <div key={index} className="relative z-10">
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.1, duration: 0.5 }}
+              className="relative z-10 group"
+            >
               <div className="flex justify-between items-end mb-3">
-                <span className="text-lg font-medium text-txtHead tracking-wide">{focus.name}</span>
-                <span className="text-sm font-mono text-primary">{focus.progress}%</span>
+                <span className="text-base md:text-lg font-medium text-txtHead tracking-wide group-hover:text-golden transition-colors duration-300">{focus.name}</span>
+                <span className="text-sm font-mono text-golden tabular-nums">
+                  <AnimatedCounter target={focus.progress} inView={isInView} />
+                </span>
               </div>
-              <div className="h-2 w-full bg-sec rounded-full overflow-hidden border border-white/5">
+
+              {/* Progress bar container */}
+              <div className="h-2.5 w-full bg-white/5 rounded-full overflow-hidden relative border border-white/5">
+                {/* Animated fill */}
                 <motion.div
-                  className="h-full bg-gradient-to-r from-primary to-glow rounded-full shadow-[0_0_10px_rgba(176,58,72,0.8)]"
+                  className={`h-full bg-gradient-to-r ${focus.color} rounded-full relative`}
                   initial={{ width: 0 }}
                   whileInView={{ width: `${focus.progress}%` }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ duration: 1.5, delay: index * 0.2, ease: "easeOut" }}
-                />
+                  viewport={{ once: true, margin: '-50px' }}
+                  transition={{ duration: 1.5, delay: index * 0.15, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {/* Moving light streak */}
+                  <div className="absolute inset-0 overflow-hidden rounded-full">
+                    <div
+                      className="absolute top-0 h-full w-8 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-streak"
+                      style={{ animationDelay: `${index * 0.3}s` }}
+                    />
+                  </div>
+
+                  {/* Glow at the tip */}
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white/60 blur-sm" />
+                </motion.div>
               </div>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

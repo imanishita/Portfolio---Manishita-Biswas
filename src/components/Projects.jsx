@@ -1,185 +1,207 @@
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { Suspense, lazy } from 'react';
+import { motion } from 'framer-motion';
+import SectionHeading from './SectionHeading';
 
-const projects = [
+const ParticleField = lazy(() => import('./ParticleField'));
+
+const featuredProjects = [
   {
     id: 1,
-    title: "FitNovaAI",
-    problem: "Tracking fitness goals and managing diet can be convoluted and fragmented across apps.",
-    solution: "A full-stack fitness application that provides comprehensive tracking in one ecosystem.",
-    impact: "Provides users with an all-in-one personalized coaching and tracking platform.",
-    tech: ["Spring Boot", "Eureka Sever", "Gateway", "Firebase", "Rabbit MQ", "MySQL", "MongoDB", "Gemini API", "React", "Tailwind"],
-    demo: "https://github.com/imanishita/FitNovaAI",
-    github: "https://github.com/imanishita/FitNovaAI"
+    title: 'FitNovaAI',
+    subtitle: 'AI-Powered Fitness Platform',
+    description: 'A full-stack microservices fitness application providing AI-driven personalized coaching, diet tracking, and workout management through an intelligent, unified ecosystem.',
+    tech: ['Spring Boot', 'Eureka', 'Gateway', 'Firebase', 'RabbitMQ', 'MySQL', 'MongoDB', 'Gemini API', 'React', 'Tailwind'],
+    github: 'https://github.com/imanishita/FitNovaAI',
+    live: 'https://github.com/imanishita/FitNovaAI',
+    gradient: 'from-golden/20 via-transparent to-amaranth/10',
   },
   {
     id: 2,
-    title: "Raindrop Analysis",
-    problem: "Understanding tropical rainfall microphysics requires robust and reliable physical data processing.",
-    solution: "Analyzed complex rainfall microphysics datasets using RD-80 disdrometer data.",
-    impact: "Delivered key scientific insights into the size distribution of tropical region raindrops.",
-    tech: ["Python", "Data Analysis", "Disdrometer Data"],
-    demo: "https://github.com/imanishita/Raindrop-Size-Distribution-Analysis-at-a-Tropical-Region",
-    github: "https://github.com/imanishita/Raindrop-Size-Distribution-Analysis-at-a-Tropical-Region"
+    title: 'Raindrop Analysis',
+    subtitle: 'Tropical Rainfall Microphysics',
+    description: 'Analyzed complex rainfall microphysics datasets using RD-80 disdrometer data, delivering key scientific insights into the size distribution of tropical region raindrops and developing Z-R relationships.',
+    tech: ['Python', 'NumPy', 'Pandas', 'Data Analysis', 'Disdrometer', 'Matplotlib'],
+    github: 'https://github.com/imanishita/Raindrop-Size-Distribution-Analysis-at-a-Tropical-Region',
+    live: 'https://github.com/imanishita/Raindrop-Size-Distribution-Analysis-at-a-Tropical-Region',
+    gradient: 'from-deepSpace/30 via-transparent to-golden/10',
   },
+];
+
+const otherProjects = [
   {
     id: 3,
-    title: "Breast Cancer Classification",
-    problem: "Accurate tumor classification is critical for medical diagnosis and early patient treatment.",
-    solution: "A machine learning project built with Logistic Regression to classify tumors from complex features.",
-    impact: "Provides high-accuracy medical diagnosis aiding healthcare professionals.",
-    tech: ["Python", "Scikit-learn", "Machine Learning"],
-    demo: "https://github.com/imanishita/Breast-Cancer-Prediction",
-    github: "https://github.com/imanishita/Breast-Cancer-Prediction"
+    title: 'Zoorvyn',
+    description: 'A modern financial dashboard application with real-time transaction management and analytics.',
+    tech: ['React', 'Tailwind', 'Vite', 'REST APIs'],
+    github: 'https://github.com/imanishita',
+    live: '#',
   },
   {
     id: 4,
-    title: "Regret Mail Scheduler",
-    problem: "Need for organized mass outreach with an undo window for accidental sends.",
-    solution: "An automated queue-based scheduling service to edit or cancel emails within 10 mins.",
-    impact: "Achieved reliable delivery with a critical window to fix human mistakes.",
-    tech: ["Java", "Spring Boot", "Cron"],
-    demo: "https://regret-mail-scheduler-git-main-manishita-biswas-projects.vercel.app/",
-    github: "https://github.com/imanishita/Regret-Mail-Scheduler"
+    title: 'Breast Cancer Classification',
+    description: 'ML project using Logistic Regression to classify tumors with high accuracy, aiding healthcare professionals in early diagnosis.',
+    tech: ['Python', 'Scikit-learn', 'ML'],
+    github: 'https://github.com/imanishita/Breast-Cancer-Prediction',
+    live: 'https://github.com/imanishita/Breast-Cancer-Prediction',
   },
   {
     id: 5,
-    title: "Banking System",
-    problem: "Traditional banking concepts need solid simulation for digital backend architecture testing.",
-    solution: "A command-line Java application managing basic banking ops securely.",
-    impact: "Streamlines account creation, login, and robust terminal transactions.",
-    tech: ["Java", "CLI", "OOP"],
-    demo: "https://github.com/imanishita/Banking-System-Using-Java",
-    github: "https://github.com/imanishita/Banking-System-Using-Java"
+    title: 'Banking System',
+    description: 'A command-line Java application managing banking operations with secure account creation, login, and terminal transactions.',
+    tech: ['Java', 'OOP', 'CLI'],
+    github: 'https://github.com/imanishita/Banking-System-Using-Java',
+    live: 'https://github.com/imanishita/Banking-System-Using-Java',
   },
-  {
-    id: 6,
-    title: "Movie Search Page",
-    problem: "Navigating huge movie databases is visually unappealing without a dedicated exploration UI.",
-    solution: "A frontend project fetching external API data to display movie metrics instantly.",
-    impact: "A sleek, responsive search experience giving users correct visual context quickly.",
-    tech: ["React", "External API", "CSS"],
-    demo: "https://imanishita.github.io/MovieSearchPage/",
-    github: "https://github.com/imanishita/MovieSearchPage"
-  }
 ];
 
 export default function Projects() {
-  const containerRef = useRef(null);
-
   return (
-    <section className="relative py-32 bg-base overflow-hidden" ref={containerRef}>
-      <div className="container mx-auto px-6 max-w-7xl">
-        
-        <div className="mb-32 text-center md:text-left flex flex-col md:flex-row md:items-end md:justify-between gap-8 z-10 relative">
-          <motion.h2 
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-4xl md:text-6xl lg:text-7xl font-heading text-txtHead tracking-wide break-words inline-block"
-          >
-            Digital <br/><span className="text-primary italic">Craftsmanship.</span>
-          </motion.h2>
-          
-          <motion.div 
+    <section id="projects" className="py-32 relative overflow-hidden">
+      <div className="container mx-auto px-6 max-w-7xl relative z-10">
+        <SectionHeading label="Portfolio" title="Featured" highlight="Projects" />
+
+        {/* Featured Projects */}
+        <div className="space-y-16 mb-32 relative">
+          {/* Particle field behind featured projects */}
+          <div className="absolute inset-0 -z-10">
+            <Suspense fallback={null}>
+              <ParticleField />
+            </Suspense>
+          </div>
+
+          {featuredProjects.map((project, idx) => (
+            <motion.div
+              key={project.id}
+              initial={{ opacity: 0, y: 50 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-100px' }}
+              transition={{ duration: 0.8, delay: idx * 0.15 }}
+              className="group"
+            >
+              <div className={`glass-panel-strong p-8 md:p-14 relative overflow-hidden hover:border-golden/30 transition-all duration-700`}>
+                {/* Background gradient */}
+                <div className={`absolute inset-0 bg-gradient-to-br ${project.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none`} />
+
+                {/* Watermark number */}
+                <span className="absolute -right-4 -top-10 text-[180px] md:text-[250px] font-heading font-black opacity-[0.03] text-white select-none pointer-events-none z-0">
+                  0{project.id}
+                </span>
+
+                <div className="relative z-10 flex flex-col lg:flex-row gap-10 lg:gap-16">
+                  {/* Details */}
+                  <div className="flex-1 flex flex-col justify-between">
+                    <div className="mb-8">
+                      <span className="text-golden font-mono text-xs tracking-[0.2em] uppercase mb-2 block">
+                        Featured Project
+                      </span>
+                      <h3 className="text-3xl md:text-5xl font-heading font-bold text-txtHead mb-2">{project.title}</h3>
+                      <p className="text-amaranth font-mono text-sm tracking-wider font-medium">{project.subtitle}</p>
+                    </div>
+
+                    <p className="text-txtSub/90 leading-relaxed mb-8 text-sm md:text-base font-light">{project.description}</p>
+
+                    <div className="flex gap-4 mt-auto">
+                      <a
+                        href={project.live}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="magnetic px-8 py-3.5 bg-gradient-to-r from-golden to-amber-500 text-base text-sm font-mono font-semibold rounded-full hover:shadow-[0_0_30px_rgba(229,149,0,0.4)] transition-all tracking-wide uppercase"
+                        data-cursor="pointer"
+                      >
+                        View Project
+                      </a>
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="magnetic px-8 py-3.5 border border-white/15 text-txtHead text-sm font-mono rounded-full hover:bg-white/5 hover:border-golden/40 transition-all tracking-wide uppercase"
+                        data-cursor="pointer"
+                      >
+                        Source Code
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Tech Stack Panel */}
+                  <div className="lg:w-[35%] flex flex-col justify-end">
+                    <div className="bg-base/60 border border-white/5 rounded-2xl p-6 md:p-8 backdrop-blur-sm relative overflow-hidden group-hover:border-golden/15 transition-colors">
+                      <h4 className="text-white/50 font-mono text-xs uppercase tracking-[0.2em] mb-5">Technologies</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {project.tech.map((t) => (
+                          <span
+                            key={t}
+                            className="px-3 py-1.5 bg-golden/5 border border-golden/10 rounded-full text-xs font-mono text-golden/70 group-hover:text-golden group-hover:border-golden/25 transition-all duration-300"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                      {/* Corner glow */}
+                      <div className="absolute right-0 bottom-0 w-32 h-32 bg-golden/10 blur-[60px] pointer-events-none group-hover:bg-golden/20 transition-colors" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Other Projects Grid */}
+        <div className="mb-8">
+          <motion.h3
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="hidden md:flex flex-col items-end gap-2 text-txtSub font-mono text-sm tracking-widest uppercase"
+            className="text-2xl md:text-3xl font-heading font-semibold text-txtHead mb-12 text-center"
           >
-            <span>Explore my Work</span>
-            <div className="w-24 h-[1px] bg-primary/30" />
-          </motion.div>
+            Other <span className="text-golden">Projects</span>
+          </motion.h3>
         </div>
 
-        <div className="relative w-full pb-[10vh] space-y-12 md:space-y-32">
-          {projects.map((project, idx) => {
-            // Calculate dynamic top value. Starts at 12vh and cascades down 30px each card.
-            const offsetPx = idx * 30;
-            const topVal = `calc(12vh + ${offsetPx}px)`;
-            // Scaling logic based on scroll index could be applied, but sheer sticky performs perfectly gracefully on mobile.
-            return (
-              <div
-                key={project.id}
-                className="w-full sticky"
-                style={{ top: topVal, zIndex: 10 + idx }}
-              >
-                <motion.div 
-                  className="w-full flex-col group"
-                  initial={{ opacity: 0, scale: 0.95, y: 50 }}
-                  whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                  viewport={{ margin: "-100px", once: true }}
-                  transition={{ duration: 0.7, delay: 0.1 }}
-                >
-                  {/* 
-                    Shadow beneath each card to create depth as they stack over one another 
-                  */}
-                <div className="w-full md:w-[90%] xl:w-[85%] mx-auto shadow-[0_-20px_50px_rgba(0,0,0,0.6)] rounded-[32px] overflow-hidden">
-                  <div className="glass-panel w-full bg-[#0B0B0F]/90 backdrop-blur-2xl border border-white/10 relative overflow-hidden flex flex-col lg:flex-row gap-8 lg:gap-16 p-8 md:p-14 transition-colors duration-500 hover:border-primary/40">
-                    
-                    {/* Background Massive Numbers Watermark */}
-                    <span className="absolute -right-8 -top-16 text-[250px] font-heading font-black opacity-[0.03] text-white select-none pointer-events-none z-0">
-                      0{project.id}
-                    </span>
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none z-0" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {otherProjects.map((project, idx) => (
+            <motion.div
+              key={project.id}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.6, delay: idx * 0.1 }}
+              className="group perspective-1000"
+            >
+              <div className="glass-panel p-8 h-full flex flex-col hover:border-golden/25 transition-all duration-500 relative overflow-hidden group-hover:-translate-y-1 group-hover:shadow-[0_20px_50px_rgba(0,0,0,0.4)]">
+                {/* Hover gradient */}
+                <div className="absolute inset-0 bg-gradient-to-br from-golden/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-                    {/* Left Column: Details */}
-                    <div className="relative z-10 flex-1 flex flex-col justify-between">
-                      <div className="mb-10">
-                        <span className="text-primary font-mono text-lg md:text-xl font-light mb-2 block tracking-widest">
-                          Project 0{project.id}
-                        </span>
-                        <h3 className="text-3xl md:text-5xl font-heading text-txtHead">{project.title}</h3>
-                      </div>
-                      
-                      <div className="space-y-8 mb-10 border-l px-6 border-white/10 group-hover:border-primary/40 transition-colors">
-                        <div>
-                          <span className="text-txtSub uppercase font-mono text-[10px] md:text-xs tracking-[0.2em] block mb-2">The Problem</span>
-                          <p className="text-txtHead/80 leading-relaxed font-light text-sm md:text-base">{project.problem}</p>
-                        </div>
-                        <div>
-                          <span className="text-primary uppercase font-mono text-[10px] md:text-xs tracking-[0.2em] block mb-2">The Solution</span>
-                          <p className="text-white leading-relaxed text-sm md:text-base">{project.solution}</p>
-                        </div>
-                        <div>
-                          <span className="text-glow uppercase font-mono text-[10px] md:text-xs tracking-[0.2em] block mb-2">Impact</span>
-                          <p className="font-medium leading-relaxed text-sm md:text-base">{project.impact}</p>
-                        </div>
-                      </div>
-
-                      <div className="flex gap-4 max-w-sm mt-auto">
-                        <a href={project.demo} target="_blank" rel="noreferrer" className="magnetic flex-1 py-4 bg-white text-sm font-semibold rounded-full hover:bg-white/90 transition-colors text-center text-black tracking-wide">
-                          Live Demo
-                        </a>
-                        <a href={project.github} target="_blank" rel="noreferrer" className="magnetic flex-1 py-4 border border-white/20 text-white text-sm font-medium rounded-full hover:bg-white/5 hover:border-white/40 transition-colors text-center tracking-wide">
-                          Source Code
-                        </a>
-                      </div>
+                <div className="relative z-10 flex flex-col h-full">
+                  {/* Header */}
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-10 h-10 rounded-lg bg-golden/10 flex items-center justify-center">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E59500" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                      </svg>
                     </div>
-
-                    {/* Right Column: Tech Stack & Graphic elements */}
-                    <div className="relative z-10 lg:w-[35%] flex flex-col justify-end">
-                      <div className="bg-black/50 border border-white/5 rounded-2xl p-6 md:p-8 backdrop-blur-sm relative overflow-hidden group-hover:border-primary/20 transition-colors">
-                        <h4 className="text-white/60 font-mono text-xs uppercase tracking-[0.2em] mb-6">Technologies Used</h4>
-                        <div className="flex flex-wrap gap-2.5 custom-scrollbar">
-                          {project.tech.map(tech => (
-                            <span key={tech} className="px-3.5 py-1.5 bg-white-5 border border-white/10 rounded-full text-xs font-mono text-txtSub group-hover:text-white transition-colors duration-300">
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
-                        
-                        {/* Decorative UI element inside tech card */}
-                        <div className="absolute right-0 bottom-0 w-32 h-32 bg-primary/20 blur-[60px] pointer-events-none group-hover:bg-glow/20 transition-colors" />
-                      </div>
+                    <div className="flex gap-3">
+                      <a href={project.github} target="_blank" rel="noreferrer" className="text-txtMuted hover:text-golden transition-colors" data-cursor="pointer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                      </a>
+                      <a href={project.live} target="_blank" rel="noreferrer" className="text-txtMuted hover:text-golden transition-colors" data-cursor="pointer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                      </a>
                     </div>
+                  </div>
 
+                  <h4 className="text-xl font-heading font-bold text-txtHead mb-3 group-hover:text-golden transition-colors">{project.title}</h4>
+                  <p className="text-txtSub/90 text-sm leading-relaxed mb-6 flex-1">{project.description}</p>
+
+                  <div className="flex flex-wrap gap-2 mt-auto">
+                    {project.tech.map((t) => (
+                      <span key={t} className="text-[10px] font-mono tracking-wider text-txtMuted">{t}</span>
+                    ))}
                   </div>
                 </div>
-                </motion.div>
               </div>
-            );
-          })}
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>

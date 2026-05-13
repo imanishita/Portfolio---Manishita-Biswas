@@ -1,138 +1,163 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Phone, Globe, Code2 } from 'lucide-react';
+import { Mail, Code2, Send, ArrowRight } from 'lucide-react';
+import SectionHeading from './SectionHeading';
 
-const GithubIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.02c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A4.8 4.8 0 0 0 8 18v4"></path>
+/* Brand icons not in lucide — minimal SVG components */
+const GithubIcon = (props) => (
+  <svg width={props.size || 17} height={props.size || 17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={props.strokeWidth || 1.5} strokeLinecap="round" strokeLinejoin="round" className={props.className}>
+    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" /><path d="M9 18c-4.51 2-5-2-7-2" />
+  </svg>
+);
+const LinkedinIcon = (props) => (
+  <svg width={props.size || 17} height={props.size || 17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={props.strokeWidth || 1.5} strokeLinecap="round" strokeLinejoin="round" className={props.className}>
+    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect width="4" height="12" x="2" y="9" /><circle cx="4" cy="4" r="2" />
   </svg>
 );
 
-const LinkedinIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
-    <rect x="2" y="9" width="4" height="12"></rect>
-    <circle cx="4" cy="4" r="2"></circle>
-  </svg>
-);
+const socials = [
+  { name: 'Email', value: 'imanishita17@gmail.com', href: 'mailto:imanishita17@gmail.com', icon: Mail },
+  { name: 'GitHub', value: 'github.com/imanishita', href: 'https://github.com/imanishita', icon: GithubIcon },
+  { name: 'LinkedIn', value: 'linkedin.com/in/imanishita', href: 'https://linkedin.com/in/imanishita', icon: LinkedinIcon },
+  { name: 'LeetCode', value: 'leetcode.com/u/imanishita', href: 'https://leetcode.com/u/imanishita', icon: Code2 },
+];
 
 export default function Contact() {
   const [form, setForm] = useState({ email: '', message: '' });
   const [focused, setFocused] = useState(null);
 
-  const handleSubmit = (e) => {
-    // We let FormSubmit handle the actual redirect and submission natively
-    // We just keep track or potentially run pre-submit animations
-  };
-
-  const socials = [
-    { name: "Email", value: "imanishita17@gmail.com", href: "mailto:imanishita17@gmail.com", icon: <Mail size={18} /> },
-    { name: "Phone", value: "+91-9475848984", href: "tel:+919475848984", icon: <Phone size={18} /> },
-    { name: "LinkedIn", value: "linkedin.com/in/imanishita", href: "https://www.linkedin.com/in/imanishita/", icon: <LinkedinIcon /> },
-    { name: "GitHub", value: "github.com/imanishita", href: "https://github.com/imanishita", icon: <GithubIcon /> },
-    { name: "LeetCode", value: "leetcode.com/u/imanishita", href: "https://leetcode.com/u/imanishita/", icon: <Code2 size={18} /> },
-  ];
-
   return (
-    <section className="min-h-screen py-32 relative flex items-center justify-center overflow-hidden">
-      {/* Background glow and subtle dots */}
-      <div className="absolute inset-0 z-0">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/10 rounded-full blur-[100px] opacity-50" />
-      </div>
+    <section id="contact" className="py-32 relative overflow-hidden">
+      <div className="container mx-auto px-6 max-w-6xl relative z-10">
+        <SectionHeading label="Transmit" title="Secure" highlight="Communications" />
 
-      <div className="container mx-auto px-6 max-w-6xl relative z-10 w-full mb-12">
-        <motion.div
-          className="text-center mb-20"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-        >
-          <span className="text-primary font-mono text-xs uppercase tracking-[0.3em] font-semibold mb-3 block">Connect</span>
-          <h2 className="text-5xl md:text-6xl font-heading text-txtHead mb-6">Let's build<br /><span className="italic font-light">something great.</span></h2>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-16 lg:gap-24 items-start">
-
-          {/* Social Links Side */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20 items-start">
+          {/* Social Links */}
           <motion.div
-            className="flex flex-col justify-center space-y-8"
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.1 }}
+            transition={{ duration: 0.8 }}
+            className="space-y-8"
           >
-            <div className="mb-4">
-              <h3 className="text-2xl font-heading text-txtHead mb-2">Reach Out</h3>
+            <div>
+              <h3 className="text-2xl font-heading font-semibold text-txtHead mb-3">Open Channel</h3>
               <p className="text-txtSub text-sm leading-relaxed">
-                I'm always open to discussing new projects, creative ideas, or opportunities to be part of your visions.
+                Always open to discussing new projects, creative ideas, or opportunities to be part of your vision.
               </p>
             </div>
 
-            <div className="space-y-6">
-              {socials.map((social) => (
-                <a
-                  key={social.name}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-5 group w-max"
-                >
-                  <div className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
-                    {social.icon}
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xs font-mono tracking-widest text-txtSub uppercase mb-1">{social.name}</span>
-                    <span className="text-txtHead group-hover:text-glow transition-colors font-medium">{social.value}</span>
-                  </div>
-                </a>
-              ))}
+            <div className="space-y-4">
+              {socials.map((s, i) => {
+                const Icon = s.icon;
+                return (
+                  <motion.a
+                    key={s.name}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-4 group p-3 -mx-3 rounded-xl hover:bg-white/[0.03] transition-all duration-300"
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.08, duration: 0.5 }}
+                    data-cursor="pointer"
+                  >
+                    {/* Glass icon circle */}
+                    <div className="w-11 h-11 rounded-full border border-white/10 flex items-center justify-center group-hover:border-golden/40 group-hover:shadow-[0_0_20px_rgba(229,149,0,0.15)] transition-all duration-400 bg-white/[0.02]">
+                      <Icon size={17} strokeWidth={1.5} className="text-txtSub group-hover:text-golden transition-colors duration-300" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-[10px] font-mono tracking-[0.2em] text-txtMuted uppercase">{s.name}</span>
+                      <span className="text-sm text-txtHead/90 group-hover:text-golden transition-colors duration-300 font-light">{s.value}</span>
+                    </div>
+                    {/* Hover arrow */}
+                    <ArrowRight size={14} className="ml-auto text-transparent group-hover:text-golden/50 transition-all duration-300 group-hover:translate-x-1" />
+                  </motion.a>
+                );
+              })}
             </div>
           </motion.div>
 
-          {/* Form Side */}
-          <motion.form 
+          {/* Contact Form */}
+          <motion.form
             action="https://formsubmit.co/imanishita17@gmail.com"
             method="POST"
-            onSubmit={handleSubmit}
-            className="glass-panel p-8 md:p-12 relative overflow-hidden group border-white/10"
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.2 }}
+            className="glass-panel-strong p-8 md:p-10 relative overflow-hidden group"
           >
-            {/* FormSubmit Configuration (Optional but recommended) */}
-            <input type="hidden" name="_subject" value="New Portfolio Contact Received!" />
+            <input type="hidden" name="_subject" value="New Portfolio Contact!" />
             <input type="hidden" name="_captcha" value="false" />
 
-            {/* Subtle maroon glow behind form on focus */}
-            <div className={`absolute -inset-1 bg-gradient-to-r from-primary to-glow opacity-0 blur-xl transition-opacity duration-1000 group-hover:opacity-10 pointer-events-none ${focused ? 'opacity-20 hidden md:block' : ''}`} />
+            {/* Cursor-following light effect */}
+            <div
+              className={`absolute -inset-px rounded-2xl transition-opacity duration-700 pointer-events-none ${
+                focused ? 'opacity-100' : 'opacity-0'
+              }`}
+              style={{
+                background: 'conic-gradient(from 180deg, rgba(229,149,0,0.1), transparent 60%, rgba(132,0,50,0.08), transparent)',
+              }}
+            />
+
+            {/* Border shimmer */}
+            <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">
+              <motion.div
+                className="absolute -inset-full"
+                style={{
+                  background: 'conic-gradient(from 0deg, transparent 0%, rgba(229,149,0,0.15) 10%, transparent 20%)',
+                }}
+                animate={{ rotate: 360 }}
+                transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+              />
+            </div>
 
             <div className="relative z-10 space-y-8">
+              {/* Terminal-style header */}
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-2 h-2 rounded-full bg-emerald-400/60 animate-pulse" />
+                <span className="text-[10px] font-mono tracking-[0.2em] text-txtMuted uppercase">Encrypted Channel Open</span>
+              </div>
+
+              {/* Email */}
               <div className="relative">
                 <input
                   type="email"
-                  id="email"
                   name="email"
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   onFocus={() => setFocused('email')}
                   onBlur={() => setFocused(null)}
-                  className="w-full bg-transparent border-b border-white/20 py-4 text-txtHead focus:outline-none focus:border-primary peer transition-colors placeholder-transparent font-light autocomplete-off"
-                  placeholder="Email Address"
+                  className="w-full bg-transparent border-b border-white/10 py-4 text-txtHead focus:outline-none focus:border-golden peer transition-all duration-500 font-light placeholder-transparent"
+                  placeholder="Email"
+                  id="contact-email"
                 />
                 <label
-                  htmlFor="email"
-                  className={`absolute left-0 transition-all font-mono text-xs uppercase tracking-widest ${form.email || focused === 'email' ? '-top-4 text-[10px] text-primary' : 'top-4 text-white/40'}`}
+                  htmlFor="contact-email"
+                  className={`absolute left-0 transition-all duration-300 font-mono text-xs uppercase tracking-widest ${
+                    form.email || focused === 'email'
+                      ? '-top-4 text-[10px] text-golden'
+                      : 'top-4 text-white/25'
+                  }`}
                 >
-                  Email Address
+                  Your Email
                 </label>
+                {/* Focus glow line */}
+                <motion.div
+                  className="absolute bottom-0 left-0 h-[1px] bg-golden"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: focused === 'email' ? 1 : 0 }}
+                  transition={{ duration: 0.4 }}
+                  style={{ transformOrigin: 'left' }}
+                />
               </div>
 
+              {/* Message */}
               <div className="relative">
                 <textarea
-                  id="message"
                   name="message"
                   required
                   rows="4"
@@ -140,36 +165,44 @@ export default function Contact() {
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
                   onFocus={() => setFocused('msg')}
                   onBlur={() => setFocused(null)}
-                  className="w-full bg-transparent border-b border-white/20 py-4 text-txtHead focus:outline-none focus:border-primary peer transition-colors placeholder-transparent resize-none font-light"
+                  className="w-full bg-transparent border-b border-white/10 py-4 text-txtHead focus:outline-none focus:border-golden peer transition-all duration-500 resize-none font-light placeholder-transparent"
                   placeholder="Message"
+                  id="contact-message"
                 />
                 <label
-                  htmlFor="message"
-                  className={`absolute left-0 transition-all font-mono text-xs uppercase tracking-widest ${form.message || focused === 'msg' ? '-top-4 text-[10px] text-primary' : 'top-4 text-white/40'}`}
+                  htmlFor="contact-message"
+                  className={`absolute left-0 transition-all duration-300 font-mono text-xs uppercase tracking-widest ${
+                    form.message || focused === 'msg'
+                      ? '-top-4 text-[10px] text-golden'
+                      : 'top-4 text-white/25'
+                  }`}
                 >
-                  Message
+                  Transmission
                 </label>
+                <motion.div
+                  className="absolute bottom-0 left-0 h-[1px] bg-golden"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: focused === 'msg' ? 1 : 0 }}
+                  transition={{ duration: 0.4 }}
+                  style={{ transformOrigin: 'left' }}
+                />
               </div>
 
               <button
                 type="submit"
-                className="magnetic w-full py-5 rounded-full bg-white/5 border border-white/10 hover:border-primary/50 text-white font-medium tracking-wide flex justify-between items-center px-8 relative overflow-hidden group transition-all duration-300"
+                className="magnetic w-full py-4 rounded-full bg-white/[0.03] border border-white/10 hover:border-golden/40 text-white font-mono text-xs tracking-[0.2em] uppercase flex justify-between items-center px-8 relative overflow-hidden group/btn transition-all duration-500 hover:shadow-[0_0_30px_rgba(229,149,0,0.1)]"
+                data-cursor="pointer"
               >
-                <span className="relative z-10 group-hover:-translate-y-1 transition-transform font-mono uppercase text-xs tracking-[0.2em]">Send Request</span>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="relative z-10 group-hover:translate-x-2 transition-transform opacity-70 group-hover:opacity-100 group-hover:text-primary">
-                  <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-glow/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                <span className="relative z-10 flex items-center gap-2">
+                  <Send size={14} strokeWidth={1.5} className="group-hover/btn:text-golden transition-colors" />
+                  Transmit
+                </span>
+                <ArrowRight size={16} className="relative z-10 group-hover/btn:translate-x-1 group-hover/btn:text-golden transition-all" />
+                <div className="absolute inset-0 bg-gradient-to-r from-golden/5 to-amaranth/5 opacity-0 group-hover/btn:opacity-100 transition-opacity pointer-events-none" />
               </button>
             </div>
           </motion.form>
         </div>
-      </div>
-
-      <div className="absolute bottom-8 text-center w-full">
-        <p className="text-xs uppercase font-mono tracking-widest text-white/30">
-          Designed with intent.
-        </p>
       </div>
     </section>
   );
